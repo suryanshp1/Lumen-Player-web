@@ -11,21 +11,56 @@ import {
 
 const release = await getLatestRelease();
 
-const eqBands = ['32', '64', '125', '250', '500', '1k', '2k', '4k', '8k', '16k'];
+const screenshots = [
+  {
+    id: 'playback',
+    label: 'Playback',
+    src: '/screenshots/player-hero.webp',
+    alt: 'Lumen Player macOS playback window showing a 4K HDR10 frame with the floating transport bar, chapter markers, and vermilion timeline progress',
+    caption: 'Floating transport controls, chapter ticks, and Metal video surface during 4K HDR10 playback (sample frame).',
+  },
+  {
+    id: 'audio',
+    label: 'Audio & EQ',
+    src: '/screenshots/player-inspector-audio.webp',
+    alt: 'Lumen Player Inspector sheet open to Audio & EQ with the 10-band Cinema equalizer curve, presets, and Voice boost toggle',
+    caption: 'Inspector sheet on Audio & EQ with the live 10-band curve, Cinema preset, and Voice boost.',
+  },
+  {
+    id: 'shaders',
+    label: 'Video & Shaders',
+    src: '/screenshots/player-inspector-video.webp',
+    alt: 'Lumen Player Inspector sheet open to Video & shaders with Lumen Player crisp active, Ambient light enabled, and picture sliders',
+    caption: 'Inspector sheet on Video & shaders with bundled GLSL presets, Ambient light, and Battery saver.',
+  },
+  {
+    id: 'library',
+    label: 'Library',
+    src: '/screenshots/library-hub.webp',
+    alt: 'Lumen Player local-first Library Hub in dark graphite with 4K HDR media items, resume progress bars, and sidebar sections',
+    caption: 'Local-first Library Hub with SQLite FTS5 search, resume bars, and Servers & NAS navigation.',
+  },
+];
+
+// Exact 10-band labels & dB presets from Lumen Player (src/lib/format.ts)
+const eqBands = ['31', '62', '125', '250', '500', '1k', '2k', '4k', '8k', '16k'];
 const eqPresets: Record<string, number[]> = {
-  Cinema: [72, 68, 56, 46, 42, 48, 58, 62, 54, 48],
-  Voice: [26, 30, 38, 54, 72, 82, 76, 56, 36, 28],
-  Music: [64, 58, 50, 44, 46, 50, 56, 60, 64, 60],
-  Night: [34, 40, 48, 56, 60, 58, 50, 40, 32, 26],
-  Flat: [50, 50, 50, 50, 50, 50, 50, 50, 50, 50],
+  Cinema: [3.5, 2.5, 1.0, -0.5, 0, 1.0, 2.0, 1.5, 2.5, 2.0],
+  Voice: [-2.0, -1.5, 0, 1.5, 3.0, 4.0, 3.5, 1.5, 0, -1.0],
+  Music: [3.0, 2.0, 1.0, 0, -0.5, 0.5, 1.5, 2.5, 3.0, 2.5],
+  Night: [-4.0, -2.5, -1.0, 1.0, 2.5, 3.0, 2.0, 0, -1.5, -3.0],
+  Flat: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
 };
+
+const dbToPct = (db: number) => Math.round(((db + 5) / 10) * 100);
+const fmtDb = (db: number) => (db > 0 ? `+${Math.round(db)}` : `${Math.round(db)}`);
 ---
 
 <BaseLayout
   title="Lumen Player — Native HDR video player for macOS"
   description="Free GPLv3 macOS video player built with Rust, Tauri v2, libmpv, Metal, and CoreAudio probing. Zero telemetry, Apple Silicon native."
 >
-  <!-- 1. Hero Opening (White canvas, centered, flat dashboard/player chrome below) -->
+  <!-- 1. Hero Opening (Graphite ground, centered headline, real app screenshot showcase) -->
   <section class="band-hero">
     <div class="container">
       <div class="hero-center">
@@ -52,119 +87,56 @@ const eqPresets: Record<string, number[]> = {
         </p>
       </div>
 
-      <!-- Flat macOS Player Window Illustration (Lavender sidebar + solid black viewport + monospace table) -->
-      <div class="hero-window" role="img" aria-label="Illustrative diagram of the Lumen Player interface showing lavender sidebar navigation, black video viewport with bt.2446a pipeline controls, and monospace track table">
-        <div class="hero-window-bar">
-          <span class="window-dots" aria-hidden="true">
-            <span class="window-dot window-dot-active"></span>
-            <span class="window-dot"></span>
-            <span class="window-dot"></span>
-          </span>
-          <span>Lumen Player — Illustrative UI layout</span>
-          <span>Cmd+K</span>
+      <!-- Real Lumen Player App Screenshot Showcase -->
+      <div class="app-showcase" id="app-showcase">
+        <div class="app-showcase-tabs" role="tablist" aria-label="Lumen Player screenshots">
+          {screenshots.map((shot, idx) => (
+            <button
+              type="button"
+              class="showcase-tab"
+              role="tab"
+              id={`shot-tab-${shot.id}`}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              aria-controls={`shot-panel-${shot.id}`}
+              tabindex={idx === 0 ? 0 : -1}
+            >
+              {shot.label}
+            </button>
+          ))}
         </div>
 
-        <div class="hero-window-grid">
-          <aside class="hero-sidebar" aria-hidden="true">
-            <ul class="hero-sidebar-list">
-              <li class="hero-sidebar-item hero-sidebar-item-active">
-                <span>Player</span>
-                <span>Metal</span>
-              </li>
-              <li class="hero-sidebar-item">
-                <span>Library</span>
-                <span>FTS5</span>
-              </li>
-              <li class="hero-sidebar-item">
-                <span>Inspector</span>
-                <span>EQ</span>
-              </li>
-              <li class="hero-sidebar-item">
-                <span>Remote</span>
-                <span>LAN</span>
-              </li>
-            </ul>
-            <div class="hero-sidebar-meta">
-              <div><strong>Surface</strong></div>
-              <div>CAMetalLayer</div>
-              <div>WKWebView overlay</div>
-            </div>
-          </aside>
-
-          <div class="hero-viewport-pane">
-            <div class="hero-viewport">
-              <div class="hero-viewport-top">
-                <span class="vp-tag">gpu-next · macvk · bt.2446a</span>
-                <span class="vp-tag vp-tag-muted">VideoToolbox HW</span>
-              </div>
-
-              <div class="hero-canvas-art" aria-hidden="true">
-                <!-- Flat geometric calibration graphic (no gradients, limited palette) -->
-                <svg width="260" height="84" viewBox="0 0 260 84" fill="none">
-                  <rect x="2" y="2" width="256" height="80" rx="2" stroke="#FFFFFF" stroke-width="2" />
-                  <rect x="18" y="18" width="28" height="48" fill="#FFFFFF" />
-                  <rect x="52" y="18" width="28" height="48" fill="#B0BAFF" />
-                  <rect x="86" y="18" width="28" height="48" fill="#00FFF5" />
-                  <rect x="120" y="18" width="28" height="48" fill="#ABB2BF" />
-                  <rect x="154" y="18" width="28" height="48" fill="#444950" />
-                  <rect x="188" y="18" width="28" height="48" fill="#1C1E21" stroke="#ABB2BF" stroke-width="1.5" />
-                  <line x1="226" y1="18" x2="244" y2="18" stroke="#B0BAFF" stroke-width="3" />
-                  <line x1="226" y1="42" x2="244" y2="42" stroke="#00FFF5" stroke-width="3" />
-                  <line x1="226" y1="66" x2="244" y2="66" stroke="#FFFFFF" stroke-width="3" />
-                </svg>
-                <span style="font-size:0.75rem;color:#ABB2BF;">LumenVideoView (CAMetalLayer) · target-colorspace-hint=auto</span>
-              </div>
-
-              <div class="hero-scrubber" aria-hidden="true">
-                <div class="scrubber-row tabular">
-                  <span>00:18:42</span>
-                  <div class="scrubber-track">
-                    <div class="scrubber-fill"></div>
-                  </div>
-                  <span>00:49:10</span>
-                </div>
-                <div class="scrubber-meta">
-                  <span>HDR10 · display-resample</span>
-                  <span>CoreAudio · 10-band EQ</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="hero-table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Layer</th>
-                    <th>Configuration</th>
-                    <th>State</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Video decode</td>
-                    <td>VideoToolbox (H.264 / HEVC / AV1 / VP9 / ProRes)</td>
-                    <td><span class="status-box">active</span></td>
-                  </tr>
-                  <tr>
-                    <td>Audio output</td>
-                    <td>CoreAudio FourCC probe with LPCM fallback</td>
-                    <td><span class="status-box">probed</span></td>
-                  </tr>
-                  <tr>
-                    <td>Library index</td>
-                    <td>SQLite WAL + FTS5 in-place database</td>
-                    <td><span class="status-box">local</span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+        <div class="app-frame">
+          {screenshots.map((shot, idx) => (
+            <figure
+              class="app-shot-panel"
+              role="tabpanel"
+              id={`shot-panel-${shot.id}`}
+              aria-labelledby={`shot-tab-${shot.id}`}
+              hidden={idx !== 0}
+              style="margin:0;"
+            >
+              <img
+                src={shot.src}
+                alt={shot.alt}
+                width="1920"
+                height="1080"
+                class="app-shot-img"
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                decoding={idx === 0 ? 'sync' : 'async'}
+                fetchpriority={idx === 0 ? 'high' : undefined}
+              />
+            </figure>
+          ))}
         </div>
+
+        <p class="app-showcase-caption" id="showcase-caption">
+          {screenshots[0].caption}
+        </p>
       </div>
     </div>
   </section>
 
-  <!-- 2. Architecture Split (Inverted Black Surface) -->
+  <!-- 2. Architecture Split (Elevated Graphite Surface) -->
   <section class="band-dark">
     <div class="container split">
       <div>
@@ -195,7 +167,7 @@ const eqPresets: Record<string, number[]> = {
     </div>
   </section>
 
-  <!-- 3. Complete Stack Interactive Explorer (White Canvas — DESIGN.md signature pattern) -->
+  <!-- 3. Complete Stack Interactive Explorer -->
   <section class="band">
     <div class="container">
       <div style="margin-bottom:2rem;">
@@ -209,7 +181,7 @@ const eqPresets: Record<string, number[]> = {
     </div>
   </section>
 
-  <!-- 4. HDR Pipeline & GLSL Shaders (White Canvas, framed diagram) -->
+  <!-- 4. HDR Pipeline & GLSL Shaders -->
   <section class="band">
     <div class="container split split-top">
       <div>
@@ -247,15 +219,15 @@ const eqPresets: Record<string, number[]> = {
           <span class="shader-name">lumen-film-grain.glsl</span>
           <span class="meta-note">Subtle film grain texture</span>
         </li>
-        <li class="shader-item" style="background:var(--accent-muted);color:#000000;">
+        <li class="shader-item shader-item-accent">
           <strong style="font-size:var(--text-label);">Display sync</strong>
-          <span style="font-size:var(--text-label);color:#000000;">video-sync=display-resample</span>
+          <span style="font-size:var(--text-label);">video-sync=display-resample</span>
         </li>
       </ul>
     </div>
   </section>
 
-  <!-- 5. Audio & Spatial Theater (Inverted Black Surface, interactive EQ preset curves) -->
+  <!-- 5. Audio & Spatial Theater (Elevated Graphite Surface, real EQ preset dB curves) -->
   <section class="band-dark">
     <div class="container split">
       <div class="eq-box" id="eq-demo">
@@ -275,8 +247,9 @@ const eqPresets: Record<string, number[]> = {
         <div class="eq-bars" aria-hidden="true">
           {eqBands.map((label, idx) => (
             <div class="eq-col">
+              <span class="eq-db tabular" data-eq-db={idx}>{fmtDb(eqPresets.Cinema[idx])}</span>
               <div class="eq-track">
-                <div class="eq-bar" data-eq-bar={idx} style={`height:${eqPresets.Cinema[idx]}%;`}></div>
+                <div class="eq-bar" data-eq-bar={idx} style={`height:${dbToPct(eqPresets.Cinema[idx])}%;`}></div>
               </div>
               <span class="eq-freq">{label}</span>
             </div>
@@ -284,7 +257,7 @@ const eqPresets: Record<string, number[]> = {
         </div>
 
         <p class="meta-note" style="margin:0.875rem 0 0;">
-          Illustrative curve for the 5 built-in Inspector presets (10 bands). Selected: <strong id="eq-selected-label" style="color:#FFFFFF;">Cinema</strong>.
+          Exact dB curve from the 5 built-in Inspector presets (10 bands). Selected: <strong id="eq-selected-label" style="color:#f2f0ec;">Cinema</strong>.
         </p>
       </div>
 
@@ -312,7 +285,7 @@ const eqPresets: Record<string, number[]> = {
     </div>
   </section>
 
-  <!-- 6. Subtitles & Vision OCR (White Canvas, live HDR brightness dimmer demo) -->
+  <!-- 6. Subtitles & Vision OCR -->
   <section class="band">
     <div class="container split">
       <div>
@@ -339,13 +312,13 @@ const eqPresets: Record<string, number[]> = {
             max="100"
             value="85"
           />
-          <span class="tabular" id="hdr-sub-value" style="color:#FFFFFF;min-width:3ch;text-align:right;">85%</span>
+          <span class="tabular" id="hdr-sub-value" style="color:#f2f0ec;min-width:3ch;text-align:right;">85%</span>
         </label>
       </div>
     </div>
   </section>
 
-  <!-- 7. Local-First Library & LAN Remote (White Canvas, 2-column 4px-bordered cards) -->
+  <!-- 7. Local-First Library & LAN Remote -->
   <section class="band">
     <div class="container split-equal" style="display:grid;">
       <article class="card card-shadow card-flush">
@@ -387,28 +360,28 @@ const eqPresets: Record<string, number[]> = {
               <a href="/docs/casting-and-remote/" class="inline-link">Read casting guide</a>
             </div>
 
-            <!-- Decorative flat vector QR motif (explicitly aria-hidden) -->
-            <svg width="88" height="88" viewBox="0 0 22 22" aria-hidden="true" style="flex-shrink:0;border:2px solid var(--border);border-radius:3px;background:#FFFFFF;padding:4px;">
-              <rect x="0" y="0" width="7" height="7" fill="#000000" />
-              <rect x="1" y="1" width="5" height="5" fill="#FFFFFF" />
-              <rect x="2" y="2" width="3" height="3" fill="#B0BAFF" />
-              <rect x="15" y="0" width="7" height="7" fill="#000000" />
-              <rect x="16" y="1" width="5" height="5" fill="#FFFFFF" />
-              <rect x="17" y="2" width="3" height="3" fill="#000000" />
-              <rect x="0" y="15" width="7" height="7" fill="#000000" />
-              <rect x="1" y="16" width="5" height="5" fill="#FFFFFF" />
-              <rect x="2" y="17" width="3" height="3" fill="#000000" />
-              <rect x="9" y="1" width="2" height="2" fill="#000000" />
-              <rect x="11" y="4" width="2" height="3" fill="#000000" />
-              <rect x="9" y="8" width="4" height="2" fill="#000000" />
-              <rect x="1" y="9" width="3" height="2" fill="#000000" />
-              <rect x="5" y="11" width="3" height="2" fill="#000000" />
-              <rect x="10" y="12" width="2" height="4" fill="#B0BAFF" />
-              <rect x="14" y="10" width="3" height="2" fill="#000000" />
-              <rect x="18" y="12" width="3" height="3" fill="#000000" />
-              <rect x="14" y="16" width="2" height="4" fill="#000000" />
-              <rect x="17" y="18" width="4" height="3" fill="#000000" />
-              <rect x="9" y="18" width="3" height="2" fill="#000000" />
+            <!-- Decorative flat vector QR motif (app-matched palette) -->
+            <svg width="88" height="88" viewBox="0 0 22 22" aria-hidden="true" style="flex-shrink:0;border:2px solid var(--border-strong);border-radius:3px;background:#f2f0ec;padding:4px;">
+              <rect x="0" y="0" width="7" height="7" fill="#131314" />
+              <rect x="1" y="1" width="5" height="5" fill="#f2f0ec" />
+              <rect x="2" y="2" width="3" height="3" fill="#f2603a" />
+              <rect x="15" y="0" width="7" height="7" fill="#131314" />
+              <rect x="16" y="1" width="5" height="5" fill="#f2f0ec" />
+              <rect x="17" y="2" width="3" height="3" fill="#131314" />
+              <rect x="0" y="15" width="7" height="7" fill="#131314" />
+              <rect x="1" y="16" width="5" height="5" fill="#f2f0ec" />
+              <rect x="2" y="17" width="3" height="3" fill="#131314" />
+              <rect x="9" y="1" width="2" height="2" fill="#131314" />
+              <rect x="11" y="4" width="2" height="3" fill="#131314" />
+              <rect x="9" y="8" width="4" height="2" fill="#131314" />
+              <rect x="1" y="9" width="3" height="2" fill="#131314" />
+              <rect x="5" y="11" width="3" height="2" fill="#131314" />
+              <rect x="10" y="12" width="2" height="4" fill="#f2603a" />
+              <rect x="14" y="10" width="3" height="2" fill="#131314" />
+              <rect x="18" y="12" width="3" height="3" fill="#131314" />
+              <rect x="14" y="16" width="2" height="4" fill="#131314" />
+              <rect x="17" y="18" width="4" height="3" fill="#131314" />
+              <rect x="9" y="18" width="3" height="2" fill="#131314" />
             </svg>
           </div>
         </div>
@@ -416,7 +389,7 @@ const eqPresets: Record<string, number[]> = {
     </div>
   </section>
 
-  <!-- 8. Release Verification & Final CTA (Inverted Black Surface) -->
+  <!-- 8. Release Verification & Final CTA -->
   <section class="band-dark">
     <div class="container split">
       <div>
@@ -454,11 +427,51 @@ const eqPresets: Record<string, number[]> = {
   </section>
 </BaseLayout>
 
-<script define:vars={{ eqPresets }}>
+<script define:vars={{ eqPresets, shotCaptions: screenshots.map((s) => s.caption) }}>
+  // Real app screenshot switcher with keyboard support
+  const showcase = document.getElementById('app-showcase');
+  if (showcase) {
+    const tabs = Array.from(showcase.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(showcase.querySelectorAll('[role="tabpanel"]'));
+    const captionEl = document.getElementById('showcase-caption');
+
+    const activateShot = (idx, focus = false) => {
+      tabs.forEach((tab, i) => {
+        const selected = i === idx;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.setAttribute('tabindex', selected ? '0' : '-1');
+        if (panels[i]) panels[i].hidden = !selected;
+      });
+      if (captionEl && shotCaptions[idx]) captionEl.textContent = shotCaptions[idx];
+      if (focus) tabs[idx]?.focus();
+    };
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => activateShot(idx));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          activateShot((idx + 1) % tabs.length, true);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          activateShot((idx - 1 + tabs.length) % tabs.length, true);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          activateShot(0, true);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          activateShot(tabs.length - 1, true);
+        }
+      });
+    });
+  }
+
+  // Interactive 10-band EQ preset preview (real dB values)
   const eqDemo = document.getElementById('eq-demo');
   if (eqDemo) {
     const btns = Array.from(eqDemo.querySelectorAll('[data-eq-preset]'));
     const bars = Array.from(eqDemo.querySelectorAll('[data-eq-bar]'));
+    const dbs = Array.from(eqDemo.querySelectorAll('[data-eq-db]'));
     const labelEl = document.getElementById('eq-selected-label');
 
     btns.forEach((btn) => {
@@ -468,13 +481,19 @@ const eqPresets: Record<string, number[]> = {
         if (!values) return;
         btns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
         bars.forEach((bar, i) => {
-          bar.style.height = `${values[i]}%`;
+          const pct = Math.round(((values[i] + 5) / 10) * 100);
+          bar.style.height = `${pct}%`;
+        });
+        dbs.forEach((el, i) => {
+          const v = Math.round(values[i]);
+          el.textContent = v > 0 ? `+${v}` : `${v}`;
         });
         if (labelEl) labelEl.textContent = name;
       });
     });
   }
 
+  // Dual subtitle HDR peak brightness preview
   const slider = document.getElementById('hdr-sub-slider');
   const valEl = document.getElementById('hdr-sub-value');
   const sub1 = document.getElementById('sub-preview-1');
