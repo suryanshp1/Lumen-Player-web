@@ -2,13 +2,16 @@
 interface Props {
   command: string;
   label?: string;
+  prompt?: boolean;
+  centered?: boolean;
 }
-const { command, label = 'Copy' } = Astro.props;
+const { command, label = 'Copy', prompt = true, centered = false } = Astro.props;
 ---
 
-<div class="cmd-bar">
+<div class:list={['cmd-bar', { 'cmd-bar-centered': centered }]}>
+  {prompt && <span class="cmd-prompt" aria-hidden="true">$</span>}
   <code>{command}</code>
-  <button type="button" class="cmd-copy" data-copy={command}>
+  <button type="button" class="cmd-copy" data-copy={command} aria-label={`Copy command: ${command}`}>
     {label}
   </button>
 </div>
@@ -29,7 +32,7 @@ const { command, label = 'Copy' } = Astro.props;
           btn.textContent = orig;
         }, 1600);
       } catch {
-        btn.textContent = 'Select & Copy';
+        btn.textContent = 'Select';
       }
     });
   }

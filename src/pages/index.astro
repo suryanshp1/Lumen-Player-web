@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CopyCommand from '../components/CopyCommand.astro';
+import StackExplorer from '../components/StackExplorer.astro';
 import {
   getLatestRelease,
   formatBytes,
@@ -9,227 +10,485 @@ import {
 } from '../lib/github';
 
 const release = await getLatestRelease();
+
+const eqBands = ['32', '64', '125', '250', '500', '1k', '2k', '4k', '8k', '16k'];
+const eqPresets: Record<string, number[]> = {
+  Cinema: [72, 68, 56, 46, 42, 48, 58, 62, 54, 48],
+  Voice: [26, 30, 38, 54, 72, 82, 76, 56, 36, 28],
+  Music: [64, 58, 50, 44, 46, 50, 56, 60, 64, 60],
+  Night: [34, 40, 48, 56, 60, 58, 50, 40, 32, 26],
+  Flat: [50, 50, 50, 50, 50, 50, 50, 50, 50, 50],
+};
 ---
 
 <BaseLayout
-  title="Lumen Player — Reference-grade HDR video player for macOS"
-  description="Free GPLv3 macOS video player built with Rust, Tauri v2, libmpv, Metal, and Liquid Glass. Zero telemetry, Apple Silicon native."
+  title="Lumen Player — Native HDR video player for macOS"
+  description="Free GPLv3 macOS video player built with Rust, Tauri v2, libmpv, Metal, and CoreAudio probing. Zero telemetry, Apple Silicon native."
 >
-  <!-- 1. Opening Hero -->
-  <section style="padding:72px 0 80px;">
-    <div class="container split">
-      <div>
-        <h1 style="font-size:clamp(2.4rem,4.6vw,3.6rem);font-weight:600;letter-spacing:-0.03em;line-height:1.06;margin:0 0 18px;">
-          Video playback, built for macOS color and sound.
+  <!-- 1. Hero Opening (White canvas, centered, flat dashboard/player chrome below) -->
+  <section class="band-hero">
+    <div class="container">
+      <div class="hero-center">
+        <h1 class="hero-title">
+          Native HDR video playback for macOS.
         </h1>
-        <p style="font-size:18px;color:var(--ink-2);line-height:1.55;margin:0 0 28px;max-width:48ch;">
-          Lumen Player pairs a native Metal video surface and <span class="mono" style="font-size:0.9em;">libmpv</span>
-          with CoreAudio bitstream probing and a local-first library. Free under GPLv3, with zero telemetry.
+        <p class="hero-lead">
+          Lumen Player runs libmpv on a Metal video surface beneath a transparent overlay, with CoreAudio bitstream probing and a local-first library. Free under GPLv3 with zero telemetry.
         </p>
 
-        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+        <div class="hero-actions">
           <a href={release.dmgUrl} class="btn btn-primary">
             Download DMG · v{release.version}
           </a>
           <a href="/download/" class="btn btn-secondary">
-            Checksums &amp; Install Guide
+            Install Guide
           </a>
         </div>
 
-        <CopyCommand command={HOMEBREW_ONELINE_CMD} />
+        <CopyCommand command={HOMEBREW_ONELINE_CMD} centered />
 
-        <p style="margin:14px 0 0;font-size:13.5px;color:var(--ink-3);" class="tabular">
+        <p class="meta-note tabular" style="margin:0.9375rem 0 0;">
           macOS 14.0+ · Apple Silicon (arm64) · {formatBytes(release.dmgSizeBytes)} · GPL-3.0-or-later
         </p>
       </div>
 
-      <!-- Native Player Surface Preview (CSS/SVG representation, no fake metrics) -->
-      <div
-        aria-label="Lumen Player floating control bar preview"
-        style="position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line-strong);background:radial-gradient(ellipse at 65% 32%, #2a1d17 0%, #141214 48%, #0a0a0b 100%);aspect-ratio:16/10;display:flex;flex-direction:column;justify-content:space-between;padding:18px;box-shadow:0 32px 80px rgb(0 0 0 / 0.6);"
-      >
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-          <div style="display:flex;gap:7px;">
-            <span style="width:10px;height:10px;border-radius:999px;background:rgb(255 255 255 / 0.16);"></span>
-            <span style="width:10px;height:10px;border-radius:999px;background:rgb(255 255 255 / 0.16);"></span>
-            <span style="width:10px;height:10px;border-radius:999px;background:rgb(255 255 255 / 0.16);"></span>
-          </div>
-          <div class="mono" style="font-size:11px;color:var(--ink-2);padding:4px 10px;border-radius:999px;background:rgb(11 11 12 / 0.65);border:1px solid var(--line);">
-            gpu-next · macvk · bt.2446a
-          </div>
+      <!-- Flat macOS Player Window Illustration (Lavender sidebar + solid black viewport + monospace table) -->
+      <div class="hero-window" role="img" aria-label="Illustrative diagram of the Lumen Player interface showing lavender sidebar navigation, black video viewport with bt.2446a pipeline controls, and monospace track table">
+        <div class="hero-window-bar">
+          <span class="window-dots" aria-hidden="true">
+            <span class="window-dot window-dot-active"></span>
+            <span class="window-dot"></span>
+            <span class="window-dot"></span>
+          </span>
+          <span>Lumen Player — Illustrative UI layout</span>
+          <span>Cmd+K</span>
         </div>
 
-        <div style="text-align:center;padding:0 16px;">
-          <p style="margin:0;font-size:15px;font-weight:500;color:rgb(242 240 236 / 0.92);text-shadow:0 2px 12px rgb(0 0 0 / 0.85);">
-            True native CAMetalLayer beneath a transparent WKWebView.
-          </p>
-        </div>
-
-        <div style="background:rgb(20 20 22 / 0.78);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgb(255 255 255 / 0.1);border-radius:14px;padding:14px 16px;">
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-            <span class="mono tabular" style="font-size:11px;color:var(--ink-3);">00:18:42</span>
-            <div style="position:relative;flex:1;height:4px;border-radius:999px;background:rgb(255 255 255 / 0.16);">
-              <div style="width:38%;height:100%;border-radius:999px;background:var(--accent);"></div>
-              <span style="position:absolute;left:38%;top:50%;transform:translate(-50%,-50%);width:10px;height:10px;border-radius:999px;background:var(--accent);box-shadow:0 0 0 3px rgb(242 96 58 / 0.25);"></span>
+        <div class="hero-window-grid">
+          <aside class="hero-sidebar" aria-hidden="true">
+            <ul class="hero-sidebar-list">
+              <li class="hero-sidebar-item hero-sidebar-item-active">
+                <span>Player</span>
+                <span>Metal</span>
+              </li>
+              <li class="hero-sidebar-item">
+                <span>Library</span>
+                <span>FTS5</span>
+              </li>
+              <li class="hero-sidebar-item">
+                <span>Inspector</span>
+                <span>EQ</span>
+              </li>
+              <li class="hero-sidebar-item">
+                <span>Remote</span>
+                <span>LAN</span>
+              </li>
+            </ul>
+            <div class="hero-sidebar-meta">
+              <div><strong>Surface</strong></div>
+              <div>CAMetalLayer</div>
+              <div>WKWebView overlay</div>
             </div>
-            <span class="mono tabular" style="font-size:11px;color:var(--ink-3);">00:49:10</span>
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--ink-2);">
-            <span>VideoToolbox HW · HDR10</span>
-            <span>CoreAudio · 10-band EQ</span>
+          </aside>
+
+          <div class="hero-viewport-pane">
+            <div class="hero-viewport">
+              <div class="hero-viewport-top">
+                <span class="vp-tag">gpu-next · macvk · bt.2446a</span>
+                <span class="vp-tag vp-tag-muted">VideoToolbox HW</span>
+              </div>
+
+              <div class="hero-canvas-art" aria-hidden="true">
+                <!-- Flat geometric calibration graphic (no gradients, limited palette) -->
+                <svg width="260" height="84" viewBox="0 0 260 84" fill="none">
+                  <rect x="2" y="2" width="256" height="80" rx="2" stroke="#FFFFFF" stroke-width="2" />
+                  <rect x="18" y="18" width="28" height="48" fill="#FFFFFF" />
+                  <rect x="52" y="18" width="28" height="48" fill="#B0BAFF" />
+                  <rect x="86" y="18" width="28" height="48" fill="#00FFF5" />
+                  <rect x="120" y="18" width="28" height="48" fill="#ABB2BF" />
+                  <rect x="154" y="18" width="28" height="48" fill="#444950" />
+                  <rect x="188" y="18" width="28" height="48" fill="#1C1E21" stroke="#ABB2BF" stroke-width="1.5" />
+                  <line x1="226" y1="18" x2="244" y2="18" stroke="#B0BAFF" stroke-width="3" />
+                  <line x1="226" y1="42" x2="244" y2="42" stroke="#00FFF5" stroke-width="3" />
+                  <line x1="226" y1="66" x2="244" y2="66" stroke="#FFFFFF" stroke-width="3" />
+                </svg>
+                <span style="font-size:0.75rem;color:#ABB2BF;">LumenVideoView (CAMetalLayer) · target-colorspace-hint=auto</span>
+              </div>
+
+              <div class="hero-scrubber" aria-hidden="true">
+                <div class="scrubber-row tabular">
+                  <span>00:18:42</span>
+                  <div class="scrubber-track">
+                    <div class="scrubber-fill"></div>
+                  </div>
+                  <span>00:49:10</span>
+                </div>
+                <div class="scrubber-meta">
+                  <span>HDR10 · display-resample</span>
+                  <span>CoreAudio · 10-band EQ</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Layer</th>
+                    <th>Configuration</th>
+                    <th>State</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Video decode</td>
+                    <td>VideoToolbox (H.264 / HEVC / AV1 / VP9 / ProRes)</td>
+                    <td><span class="status-box">active</span></td>
+                  </tr>
+                  <tr>
+                    <td>Audio output</td>
+                    <td>CoreAudio FourCC probe with LPCM fallback</td>
+                    <td><span class="status-box">probed</span></td>
+                  </tr>
+                  <tr>
+                    <td>Library index</td>
+                    <td>SQLite WAL + FTS5 in-place database</td>
+                    <td><span class="status-box">local</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 2. Native Metal Compositing -->
-  <section class="section">
+  <!-- 2. Architecture Split (Inverted Black Surface) -->
+  <section class="band-dark">
     <div class="container split">
       <div>
-        <h2 class="section-heading">Native video surface, quiet controls.</h2>
+        <h2 class="section-title">Native video surface, transparent controls.</h2>
         <p class="section-lead">
-          The video view runs inside an Objective-C/AppKit <span class="mono" style="font-size:0.9em;">CAMetalLayer</span>
-          placed directly beneath a transparent <span class="mono" style="font-size:0.9em;">WKWebView</span> overlay.
-          Floating controls adapt to macOS 26+ <span class="mono" style="font-size:0.9em;">NSGlassEffectView</span>
-          with a blur fallback on macOS 14–15.
+          Video frames render inside an AppKit CAMetalLayer directly beneath a transparent WKWebView overlay. Floating controls use NSGlassEffectView on macOS 26+ and fall back to blur on macOS 14–15.
         </p>
       </div>
-      <ul class="spec-list" style="margin:0;">
-        <li><span class="spec-k">Video Surface</span><span class="spec-v mono" style="font-size:13px;">LumenVideoView (CAMetalLayer)</span></li>
-        <li><span class="spec-k">Hardware Decode</span><span class="spec-v">VideoToolbox — H.264, HEVC, AV1, VP9, ProRes</span></li>
-        <li><span class="spec-k">Containers</span><span class="spec-v mono" style="font-size:13px;">mkv, mp4, m4v, mov, webm, avi, ts, m2ts, iso</span></li>
-        <li><span class="spec-k">Command Palette</span><span class="spec-v">Fuzzy <span class="mono">Cmd+K</span> plus Lumen, IINA, mpv, and VLC shortcut presets</span></li>
+
+      <ul class="spec-table">
+        <li>
+          <span class="spec-k">Video Surface</span>
+          <span class="spec-v">LumenVideoView (CAMetalLayer)</span>
+        </li>
+        <li>
+          <span class="spec-k">Hardware Decode</span>
+          <span class="spec-v">VideoToolbox — H.264, HEVC, AV1, VP9, ProRes</span>
+        </li>
+        <li>
+          <span class="spec-k">Containers</span>
+          <span class="spec-v">mkv, mp4, m4v, mov, avi, webm, flv, wmv, ts, m2ts, rmvb, ogv, vob, iso</span>
+        </li>
+        <li>
+          <span class="spec-k">Shortcuts</span>
+          <span class="spec-v">Cmd+K palette plus Lumen, IINA, mpv, and VLC presets</span>
+        </li>
       </ul>
     </div>
   </section>
 
-  <!-- 3. HDR & Shader Pipeline -->
-  <section class="section">
-    <div class="container split split-reverse">
-      <div class="panel">
-        <pre style="margin:0;overflow-x:auto;font-size:13px;line-height:1.6;color:var(--ink-2);"><code><span style="color:var(--ink);">vo</span>=gpu-next
-<span style="color:var(--ink);">gpu-context</span>=macvk           <span style="color:var(--ink-3);"># MoltenVK over Metal</span>
-<span style="color:var(--ink);">target-colorspace-hint</span>=auto
-<span style="color:var(--ink);">tone-mapping</span>=bt.2446a
-<span style="color:var(--ink);">video-sync</span>=display-resample
-<span style="color:var(--ink);">glsl-shaders</span>=lumen-crisp.glsl</code></pre>
-      </div>
-      <div>
-        <h2 class="section-heading">Color-accurate HDR and built-in GLSL shaders.</h2>
-        <p class="section-lead">
-          Powered by <span class="mono" style="font-size:0.9em;">libmpv</span>, <span class="mono" style="font-size:0.9em;">libplacebo</span>,
-          and <span class="mono" style="font-size:0.9em;">libdovi</span>. Switch tone mapping or enable bundled shaders
-          (<span class="mono" style="font-size:0.9em;">lumen-crisp</span>, <span class="mono" style="font-size:0.9em;">lumen-anime-crisp</span>,
-          <span class="mono" style="font-size:0.9em;">lumen-film-grain</span>) directly from the inspector.
-        </p>
-        <p style="margin:18px 0 0;">
-          <a href="/docs/hdr-and-shaders/" style="color:var(--accent);font-weight:500;">Read HDR &amp; shaders guide →</a>
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. Audio & Spatial -->
-  <section class="section">
-    <div class="container split">
-      <div>
-        <h2 class="section-heading">CoreAudio probing, EQ, and 3D Theater spatial audio.</h2>
-        <p class="section-lead">
-          Lumen Player probes your active CoreAudio output for physical bitstream FourCC formats
-          and falls back safely to LPCM when needed. Tune dialogue and dynamics with a 10-band parametric EQ,
-          Voice Boost, Night Mode DRC, and per-device A/V sync offset memory.
-        </p>
-        <p style="margin:18px 0 0;">
-          <a href="/docs/audio-and-spatial/" style="color:var(--accent);font-weight:500;">Read audio &amp; spatial guide →</a>
-        </p>
-      </div>
-      <ul class="spec-list" style="margin:0;">
-        <li><span class="spec-k">Bitstream Probe</span><span class="spec-v mono" style="font-size:13px;">'cac3', 'cc+3', 'cd+3', 'cec3', 'mtc+', 'mtct'</span></li>
-        <li><span class="spec-k">EQ Presets</span><span class="spec-v">Cinema, Voice, Music, Night, Flat (10 bands)</span></li>
-        <li><span class="spec-k">Gain Boost</span><span class="spec-v">Up to 400% with per-device A/V sync memory</span></li>
-        <li><span class="spec-k">Spatial Audio</span><span class="spec-v">Synthetic 16-ch 48 kHz BRIR assets bundled</span></li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- 5. Subtitles & Vision OCR -->
-  <section class="section">
+  <!-- 3. Complete Stack Interactive Explorer (White Canvas — DESIGN.md signature pattern) -->
+  <section class="band">
     <div class="container">
-      <h2 class="section-heading">Dual subtitles, HDR brightness, and on-device OCR.</h2>
-      <p class="section-lead">
-        Display two subtitle tracks simultaneously, dim subtitle peak brightness on HDR displays,
-        match OpenSubtitles via 64-bit file hashing, and extract text directly from paused frames
-        with macOS Vision Live Text (<span class="mono" style="font-size:0.9em;">VNRecognizeTextRequest</span>).
-      </p>
-      <p style="margin:18px 0 0;">
-        <a href="/docs/subtitles-and-ocr/" style="color:var(--accent);font-weight:500;">Read subtitles &amp; OCR guide →</a>
-      </p>
+      <div style="margin-bottom:2rem;">
+        <h2 class="section-title">Inspect the full playback stack.</h2>
+        <p class="section-lead">
+          Select a layer to read the exact configuration values and security boundaries Lumen Player uses on macOS.
+        </p>
+      </div>
+
+      <StackExplorer />
     </div>
   </section>
 
-  <!-- 6. Local-First Library & Servers -->
-  <section class="section">
+  <!-- 4. HDR Pipeline & GLSL Shaders (White Canvas, framed diagram) -->
+  <section class="band">
+    <div class="container split split-top">
+      <div>
+        <h2 class="section-title">Color-accurate HDR and bundled GLSL shaders.</h2>
+        <p class="section-lead">
+          Built on libmpv, libplacebo, and libdovi. Switch tone mapping or toggle the three shaders inside Contents/Resources/shaders/ directly from the Inspector while video plays.
+        </p>
+
+        <div class="pipeline-row" aria-label="Rendering pipeline flow">
+          <div class="pipeline-node">
+            <strong>VideoToolbox</strong>
+            <span>HW decode on Apple Silicon</span>
+          </div>
+          <div class="pipeline-node pipeline-node-accent">
+            <strong>libplacebo</strong>
+            <span>bt.2446a tone mapping</span>
+          </div>
+          <div class="pipeline-node">
+            <strong>MoltenVK</strong>
+            <span>gpu-next over Metal</span>
+          </div>
+        </div>
+      </div>
+
+      <ul class="shader-list">
+        <li class="shader-item">
+          <span class="shader-name">lumen-crisp.glsl</span>
+          <span class="meta-note">Balanced clarity enhancement</span>
+        </li>
+        <li class="shader-item">
+          <span class="shader-name">lumen-anime-crisp.glsl</span>
+          <span class="meta-note">Line-art sharpening for animation</span>
+        </li>
+        <li class="shader-item">
+          <span class="shader-name">lumen-film-grain.glsl</span>
+          <span class="meta-note">Subtle film grain texture</span>
+        </li>
+        <li class="shader-item" style="background:var(--accent-muted);color:#000000;">
+          <strong style="font-size:var(--text-label);">Display sync</strong>
+          <span style="font-size:var(--text-label);color:#000000;">video-sync=display-resample</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5. Audio & Spatial Theater (Inverted Black Surface, interactive EQ preset curves) -->
+  <section class="band-dark">
+    <div class="container split">
+      <div class="eq-box" id="eq-demo">
+        <div class="eq-presets" role="group" aria-label="10-band EQ preset preview">
+          {Object.keys(eqPresets).map((preset, idx) => (
+            <button
+              type="button"
+              class="eq-preset-btn"
+              data-eq-preset={preset}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+            >
+              {preset}
+            </button>
+          ))}
+        </div>
+
+        <div class="eq-bars" aria-hidden="true">
+          {eqBands.map((label, idx) => (
+            <div class="eq-col">
+              <div class="eq-track">
+                <div class="eq-bar" data-eq-bar={idx} style={`height:${eqPresets.Cinema[idx]}%;`}></div>
+              </div>
+              <span class="eq-freq">{label}</span>
+            </div>
+          ))}
+        </div>
+
+        <p class="meta-note" style="margin:0.875rem 0 0;">
+          Illustrative curve for the 5 built-in Inspector presets (10 bands). Selected: <strong id="eq-selected-label" style="color:#FFFFFF;">Cinema</strong>.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="section-title">CoreAudio probing, EQ, and 3D Theater audio.</h2>
+        <p class="section-lead" style="margin-bottom:1.25rem;">
+          On startup and route changes, lumen-macos probes the active CoreAudio device for supported bitstream FourCC codes and falls back to LPCM if unsupported.
+        </p>
+        <ul class="spec-table" style="margin-bottom:1.25rem;">
+          <li>
+            <span class="spec-k">FourCC Probe</span>
+            <span class="spec-v">'cac3', 'cc+3', 'cd+3', 'cec3', 'mtc+', 'mtct'</span>
+          </li>
+          <li>
+            <span class="spec-k">Processing</span>
+            <span class="spec-v">Voice Boost, Night Mode DRC, up to 400% gain</span>
+          </li>
+          <li>
+            <span class="spec-k">Sync &amp; Spatial</span>
+            <span class="spec-v">Per-device A/V offset memory · 16-ch 48 kHz BRIR WAV</span>
+          </li>
+        </ul>
+        <a href="/docs/audio-and-spatial/" class="inline-link">Read audio &amp; spatial guide</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Subtitles & Vision OCR (White Canvas, live HDR brightness dimmer demo) -->
+  <section class="band">
     <div class="container split">
       <div>
-        <h2 class="section-heading">In-place library and Keychain-backed servers.</h2>
-        <p class="section-lead">
-          Watched folders are indexed in place using SQLite WAL with FTS5 full-text search — your files
-          are never copied or moved. Resume positions save every 5 seconds, with Incognito Mode when
-          you want zero history recorded.
+        <h2 class="section-title">Dual subtitles, HDR brightness, and on-device OCR.</h2>
+        <p class="section-lead" style="margin-bottom:1.25rem;">
+          Display two subtitle tracks simultaneously, dim subtitle peak brightness on HDR displays, fetch matches via 64-bit OpenSubtitles file hashing, and extract text from paused frames using macOS Vision Live Text (VNRecognizeTextRequest).
         </p>
+        <a href="/docs/subtitles-and-ocr/" class="inline-link">Read subtitles &amp; OCR guide</a>
       </div>
-      <div class="panel">
-        <p style="margin:0 0 12px;font-size:14px;color:var(--ink-3);font-weight:500;">Supported remote sources</p>
-        <p style="margin:0;font-size:16px;color:var(--ink);line-height:1.7;">
-          Jellyfin · Plex · Emby · SMB · WebDAV · SFTP · NFS
-        </p>
-        <p style="margin:14px 0 0;font-size:14px;color:var(--ink-2);">
-          Credentials are stored in macOS Keychain under <span class="mono" style="font-size:0.9em;">org.lumenplayer.desktop</span>.
-          Log redaction strips URL userinfo, query parameters, and tokens.
-        </p>
+
+      <div class="subtitle-stage">
+        <div class="subtitle-frame">
+          <p class="sub-primary" id="sub-preview-1">Primary track — keep dialogue readable on HDR.</p>
+          <p class="sub-secondary" id="sub-preview-2">Secondary track — bilingual study or commentary.</p>
+        </div>
+
+        <label class="subtitle-slider-row" for="hdr-sub-slider">
+          <span>HDR peak brightness (demo)</span>
+          <input
+            id="hdr-sub-slider"
+            class="subtitle-range"
+            type="range"
+            min="35"
+            max="100"
+            value="85"
+          />
+          <span class="tabular" id="hdr-sub-value" style="color:#FFFFFF;min-width:3ch;text-align:right;">85%</span>
+        </label>
       </div>
     </div>
   </section>
 
-  <!-- 7. LAN Casting & QR Remote -->
-  <section class="section">
-    <div class="container split split-reverse">
-      <div class="panel">
-        <p style="margin:0 0 10px;font-size:14px;color:var(--ink-3);font-weight:500;">Network boundary</p>
-        <p style="margin:0;font-size:15px;color:var(--ink-2);line-height:1.65;">
-          The built-in <span class="mono" style="font-size:0.9em;">axum</span> cast and QR remote server enforces
-          strict RFC1918, loopback, and link-local client checks (<span class="mono" style="font-size:0.9em;">is_lan_ip</span>).
-          On macOS 15+, grant Local Network access when prompted.
-        </p>
-      </div>
+  <!-- 7. Local-First Library & LAN Remote (White Canvas, 2-column 4px-bordered cards) -->
+  <section class="band">
+    <div class="container split-equal" style="display:grid;">
+      <article class="card card-shadow card-flush">
+        <div class="card-accent-header">
+          <span>Local-First Library &amp; Servers</span>
+          <span>SQLite FTS5</span>
+        </div>
+        <div class="card-flush-body">
+          <h3 style="margin:0 0 0.625rem;font-size:1.25rem;letter-spacing:-0.03em;">
+            Indexed in place. Never moved.
+          </h3>
+          <p style="margin:0 0 1rem;color:var(--ink-secondary);font-size:var(--text-body);">
+            Watched folders live inside ~/Library/Application Support/Lumen/lumen.db using SQLite WAL + FTS5 search. Resume saves every 5 seconds, or turn on Incognito Mode to skip history.
+          </p>
+          <p style="margin:0 0 1rem;font-size:var(--text-label);font-weight:700;">
+            Jellyfin · Plex · Emby · SMB · WebDAV · SFTP · NFS
+          </p>
+          <p class="meta-note" style="margin:0 0 1rem;">
+            Credentials stay in macOS Keychain under org.lumenplayer.desktop. Logs redact URL userinfo, query parameters, and tokens.
+          </p>
+          <a href="/docs/library-and-servers/" class="inline-link">Read library guide</a>
+        </div>
+      </article>
+
+      <article class="card card-shadow card-flush">
+        <div class="card-accent-header">
+          <span>LAN Casting &amp; QR Remote</span>
+          <span>RFC1918 only</span>
+        </div>
+        <div class="card-flush-body">
+          <div style="display:flex;gap:1.125rem;align-items:flex-start;flex-wrap:wrap;">
+            <div style="flex:1;min-width:200px;">
+              <h3 style="margin:0 0 0.625rem;font-size:1.25rem;letter-spacing:-0.03em;">
+                Control playback from your phone.
+              </h3>
+              <p style="margin:0 0 1rem;color:var(--ink-secondary);font-size:var(--text-body);">
+                Live SSDP M-SEARCH pairs with TV firmware quirk profiles. The built-in axum remote restricts clients to RFC1918, loopback, and link-local addresses via is_lan_ip.
+              </p>
+              <a href="/docs/casting-and-remote/" class="inline-link">Read casting guide</a>
+            </div>
+
+            <!-- Decorative flat vector QR motif (explicitly aria-hidden) -->
+            <svg width="88" height="88" viewBox="0 0 22 22" aria-hidden="true" style="flex-shrink:0;border:2px solid var(--border);border-radius:3px;background:#FFFFFF;padding:4px;">
+              <rect x="0" y="0" width="7" height="7" fill="#000000" />
+              <rect x="1" y="1" width="5" height="5" fill="#FFFFFF" />
+              <rect x="2" y="2" width="3" height="3" fill="#B0BAFF" />
+              <rect x="15" y="0" width="7" height="7" fill="#000000" />
+              <rect x="16" y="1" width="5" height="5" fill="#FFFFFF" />
+              <rect x="17" y="2" width="3" height="3" fill="#000000" />
+              <rect x="0" y="15" width="7" height="7" fill="#000000" />
+              <rect x="1" y="16" width="5" height="5" fill="#FFFFFF" />
+              <rect x="2" y="17" width="3" height="3" fill="#000000" />
+              <rect x="9" y="1" width="2" height="2" fill="#000000" />
+              <rect x="11" y="4" width="2" height="3" fill="#000000" />
+              <rect x="9" y="8" width="4" height="2" fill="#000000" />
+              <rect x="1" y="9" width="3" height="2" fill="#000000" />
+              <rect x="5" y="11" width="3" height="2" fill="#000000" />
+              <rect x="10" y="12" width="2" height="4" fill="#B0BAFF" />
+              <rect x="14" y="10" width="3" height="2" fill="#000000" />
+              <rect x="18" y="12" width="3" height="3" fill="#000000" />
+              <rect x="14" y="16" width="2" height="4" fill="#000000" />
+              <rect x="17" y="18" width="4" height="3" fill="#000000" />
+              <rect x="9" y="18" width="3" height="2" fill="#000000" />
+            </svg>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 8. Release Verification & Final CTA (Inverted Black Surface) -->
+  <section class="band-dark">
+    <div class="container split">
       <div>
-        <h2 class="section-heading">Cast to LAN devices or control from your phone.</h2>
-        <p class="section-lead">
-          Live SSDP M-SEARCH discovery pairs with TV firmware quirk profiles. Scan the generated SVG
-          QR code from a phone on the same Wi-Fi network for instant playback control.
+        <h2 class="section-title">Open source under GPLv3. Verifiable every release.</h2>
+        <p class="section-lead" style="margin-bottom:1.75rem;">
+          Every tagged release publishes the installer DMG, its SHA-256 digest, a manifest of bundled dylib checksums, native Homebrew dependency versions, and a locked Cargo SBOM.
         </p>
-        <p style="margin:18px 0 0;">
-          <a href="/docs/casting-and-remote/" style="color:var(--accent);font-weight:500;">Read casting &amp; remote guide →</a>
-        </p>
+        <div class="btn-row">
+          <a href="/download/" class="btn btn-primary">Download v{release.version}</a>
+          <a href={`https://github.com/${REPO_SLUG}`} class="btn btn-secondary" rel="noopener noreferrer">
+            View Source
+          </a>
+        </div>
       </div>
-    </div>
-  </section>
 
-  <!-- 8. Privacy, GPLv3 & CTA -->
-  <section class="section">
-    <div class="container" style="max-width:740px;">
-      <h2 class="section-heading">Open source under GPLv3. Verifiable every release.</h2>
-      <p class="section-lead" style="margin-bottom:28px;">
-        Every tagged release publishes the installer DMG, its SHA-256 digest, a manifest of bundled
-        dylib checksums, exact native Homebrew dependency versions, and a locked Cargo SBOM.
-      </p>
-      <div style="display:flex;flex-wrap:wrap;gap:12px;">
-        <a href="/download/" class="btn btn-primary">Download Lumen Player v{release.version}</a>
-        <a href={`https://github.com/${REPO_SLUG}`} class="btn btn-secondary" rel="noopener noreferrer">
-          View Source on GitHub
-        </a>
-      </div>
+      <ul class="spec-table">
+        <li>
+          <span class="spec-k">Installer</span>
+          <span class="spec-v">{release.dmgName}</span>
+        </li>
+        <li>
+          <span class="spec-k">Checksums</span>
+          <span class="spec-v">.sha256 &amp; DYLIB-SHA256SUMS.txt</span>
+        </li>
+        <li>
+          <span class="spec-k">Dependencies</span>
+          <span class="spec-v">NATIVE-DEPS.txt &amp; cargo-sbom.json</span>
+        </li>
+        <li>
+          <span class="spec-k">License</span>
+          <span class="spec-v">GPL-3.0-or-later</span>
+        </li>
+      </ul>
     </div>
   </section>
 </BaseLayout>
+
+<script define:vars={{ eqPresets }}>
+  const eqDemo = document.getElementById('eq-demo');
+  if (eqDemo) {
+    const btns = Array.from(eqDemo.querySelectorAll('[data-eq-preset]'));
+    const bars = Array.from(eqDemo.querySelectorAll('[data-eq-bar]'));
+    const labelEl = document.getElementById('eq-selected-label');
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const name = btn.getAttribute('data-eq-preset');
+        const values = name ? eqPresets[name] : null;
+        if (!values) return;
+        btns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        bars.forEach((bar, i) => {
+          bar.style.height = `${values[i]}%`;
+        });
+        if (labelEl) labelEl.textContent = name;
+      });
+    });
+  }
+
+  const slider = document.getElementById('hdr-sub-slider');
+  const valEl = document.getElementById('hdr-sub-value');
+  const sub1 = document.getElementById('sub-preview-1');
+  const sub2 = document.getElementById('sub-preview-2');
+
+  if (slider instanceof HTMLInputElement) {
+    const update = () => {
+      const pct = Number(slider.value);
+      const opacity = (pct / 100).toFixed(2);
+      if (valEl) valEl.textContent = `${pct}%`;
+      if (sub1) sub1.style.opacity = opacity;
+      if (sub2) sub2.style.opacity = opacity;
+    };
+    slider.addEventListener('input', update);
+    update();
+  }
+</script>

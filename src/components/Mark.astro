@@ -1,15 +1,47 @@
 ---
 interface Props {
   size?: number;
-  accent?: boolean;
 }
-const { size = 24, accent = true } = Astro.props;
-const hot = accent ? 'var(--accent)' : 'currentColor';
+const { size = 26 } = Astro.props;
 ---
 
-<svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-  <rect x="3" y="7" width="26" height="12" rx="2" fill="currentColor" />
-  <rect x="3" y="23" width="26" height="2.5" rx="1.25" fill="currentColor" opacity="0.3" />
-  <rect x="3" y="23" width="12" height="2.5" rx="1.25" fill={hot} />
-  <circle cx="15" cy="24.25" r="2.75" fill={hot} />
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 32 32"
+  fill="none"
+  aria-hidden="true"
+  style="flex-shrink:0;"
+>
+  <rect
+    x="2"
+    y="5"
+    width="28"
+    height="15"
+    rx="2"
+    fill="var(--canvas)"
+    stroke="currentColor"
+    stroke-width="2.5"
+  />
+  <rect
+    x="6"
+    y="9"
+    width="9"
+    height="7"
+    rx="1"
+    fill="var(--accent)"
+    stroke="currentColor"
+    stroke-width="1.5"
+  />
+  <line x1="3" y1="25" x2="29" y2="25" stroke="currentColor" stroke-width="2.5" />
+  <rect
+    x="11"
+    y="21.5"
+    width="7"
+    height="7"
+    rx="1.5"
+    fill="var(--accent)"
+    stroke="currentColor"
+    stroke-width="2"
+  />
 </svg>

@@ -44,3 +44,34 @@ for (const doc of allDocs) {
     </article>
   </div>
 </BaseLayout>
+
+<script>
+  for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre')) {
+    if (pre.parentElement?.classList.contains('prose-code-wrap')) continue;
+    const wrap = document.createElement('div');
+    wrap.className = 'prose-code-wrap';
+    pre.parentNode?.insertBefore(wrap, pre);
+    wrap.appendChild(pre);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'prose-copy-btn';
+    btn.textContent = 'Copy';
+    btn.setAttribute('aria-label', 'Copy code block');
+    btn.addEventListener('click', async () => {
+      const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
+      try {
+        await navigator.clipboard.writeText(code.trimEnd());
+        btn.dataset.copied = 'true';
+        btn.textContent = 'Copied';
+        setTimeout(() => {
+          btn.dataset.copied = 'false';
+          btn.textContent = 'Copy';
+        }, 1600);
+      } catch {
+        btn.textContent = 'Select';
+      }
+    });
+    wrap.appendChild(btn);
+  }
+</script>
