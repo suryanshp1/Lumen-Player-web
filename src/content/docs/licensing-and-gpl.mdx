@@ -1,0 +1,30 @@
+---
+title: Licensing & GPLv3
+description: GPL-3.0-or-later license terms, bundled native media libraries, and release verification artifacts.
+order: 9
+section: Trust
+---
+
+Lumen Player is licensed under the **GNU General Public License v3.0 or later (`GPL-3.0-or-later`)**.
+
+## Bundled Native Libraries
+
+Release DMGs bundle `libmpv` and its transitive dynamic libraries (`FFmpeg`, `libplacebo`, `libass`, `libdovi`, MoltenVK) inside `Lumen Player.app/Contents/Frameworks/` so the app runs on clean Macs without requiring Homebrew.
+
+Every GitHub Release attaches:
+
+- **`DYLIB-SHA256SUMS.txt`** — SHA-256 digest of every bundled `.dylib`
+- **`NATIVE-DEPS.txt`** — exact Homebrew formula versions used to build the release
+- **`cargo-sbom.json`** — locked `cargo metadata --format-version 1 --locked` Rust dependency manifest
+
+Corresponding build scripts and attributions live in the [Lumen-Player-app repository](https://github.com/suryanshp1/Lumen-Player-app):
+
+- `LICENSE`
+- `THIRD_PARTY_NOTICES.md`
+- `scripts/build-libmpv-macos.sh`
+- `scripts/bundle-dylibs-macos.sh`
+- `scripts/generate-brir-assets.py`
+
+## Non-Commercial Notice
+
+Technical stream descriptors are used solely for factual signal reporting. No third-party trademarks or certification marks are claimed.

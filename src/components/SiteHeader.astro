@@ -1,0 +1,30 @@
+---
+import Mark from './Mark.astro';
+import { REPO_SLUG } from '../lib/github';
+
+const path = Astro.url.pathname;
+const isDocs = path.startsWith('/docs');
+const isDownload = path.startsWith('/download');
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="/" class="brand">
+      <Mark size={22} />
+      <span>Lumen Player</span>
+    </a>
+
+    <nav class="nav" aria-label="Main navigation">
+      <a href="/docs/" aria-current={isDocs ? 'page' : undefined}>Docs</a>
+      <a href="/download/" aria-current={isDownload ? 'page' : undefined}>Download</a>
+      <a
+        href={`https://github.com/${REPO_SLUG}`}
+        class="hide-sm"
+        rel="noopener noreferrer"
+      >
+        GitHub
+      </a>
+      <a href="/download/" class="header-cta">Get macOS App</a>
+    </nav>
+  </div>
+</header>

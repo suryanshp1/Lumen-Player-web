@@ -1,0 +1,31 @@
+---
+title: Library & Servers
+description: Local-first SQLite FTS5 indexing, watch history, Incognito Mode, and Keychain-backed remote servers.
+order: 6
+section: Library
+---
+
+## Local-First Indexing
+
+Add folders inside the **Library Hub** to index media in place using **SQLite WAL + FTS5** full-text search. Your library database lives at:
+
+```text
+~/Library/Application Support/Lumen/lumen.db
+```
+
+Lumen Player never copies, renames, or moves your media files.
+
+## Resume, History & Incognito
+
+- Crash-safe playback resume positions are saved every **5 seconds**.
+- Episodes queue automatically using natural sorting.
+- Toggle **Incognito Mode** when you want playback excluded from Watch History.
+
+## Remote Media Servers
+
+Connect to existing servers and network shares with credentials stored in **macOS Keychain** (`org.lumenplayer.desktop`):
+
+- **Jellyfin**, **Plex**, and **Emby**
+- **SMB**, **WebDAV**, **SFTP**, and **NFS**
+
+Logs and diagnostics automatically redact URL userinfo, query parameters, and tokens.

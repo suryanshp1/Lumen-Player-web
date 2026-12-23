@@ -1,0 +1,56 @@
+---
+title: Installation
+description: Install, verify, upgrade, and uninstall Lumen Player using Homebrew Cask or the release DMG.
+order: 2
+section: Start
+---
+
+## Homebrew Cask (Recommended)
+
+```bash
+brew install --cask suryanshp1/tap/lumen
+```
+
+To upgrade later:
+
+```bash
+brew update && brew upgrade --cask lumen
+```
+
+## Direct DMG Download
+
+Download `LumenPlayer_<version>_aarch64.dmg` from the [Download page](/download/) or GitHub Releases, then verify its SHA-256 digest:
+
+```bash
+shasum -a 256 -c LumenPlayer_<version>_aarch64.dmg.sha256
+```
+
+Open the DMG and drag **Lumen Player.app** into **Applications**.
+
+## First-Launch Gatekeeper Notice
+
+`v1.0.0` releases are **ad-hoc signed** (not notarized with a paid Apple Developer ID). If macOS blocks the first launch:
+
+```bash
+xattr -cr "/Applications/Lumen Player.app"
+```
+
+Alternatively, open **Lumen Player** once, click **Done**, then open **System Settings → Privacy & Security → Security → Open Anyway**.
+
+## Uninstall
+
+```bash
+# Remove app only
+brew uninstall --cask lumen
+
+# Remove app plus library database (lumen.db), caches, preferences, and saved state
+brew uninstall --cask --zap lumen
+```
+
+Data paths removed by `--zap`:
+
+- `~/Library/Application Support/Lumen`
+- `~/Library/Caches/org.lumenplayer.desktop`
+- `~/Library/Preferences/org.lumenplayer.desktop.plist`
+- `~/Library/Saved Application State/org.lumenplayer.desktop.savedState`
+- `~/Library/WebKit/org.lumenplayer.desktop`

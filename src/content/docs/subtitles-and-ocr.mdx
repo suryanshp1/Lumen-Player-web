@@ -1,0 +1,20 @@
+---
+title: Subtitles & OCR
+description: Dual subtitles, HDR peak brightness control, OpenSubtitles hashing, and macOS Vision Live Text OCR.
+order: 5
+section: Playback
+---
+
+## Dual Subtitles & HDR Brightness
+
+Load two subtitle tracks at the same time — useful for language study or bilingual playback. When watching HDR material, adjust the **HDR subtitle peak-brightness slider** so bright white text does not overpower dark scenes.
+
+## OpenSubtitles Integration
+
+Configure an OpenSubtitles API key in Settings or the Subtitles panel to search subtitles using 64-bit file hashing (`moviehash`), matching your exact release file instead of relying solely on filenames.
+
+Downloaded subtitle filenames are sanitized to prevent directory traversal, and payloads are bounded to 20 MB.
+
+## On-Device Live Text OCR
+
+Pause on any frame and trigger OCR to extract text directly from the picture using native macOS Vision (`VNRecognizeTextRequest`). Processing stays completely on your Mac.

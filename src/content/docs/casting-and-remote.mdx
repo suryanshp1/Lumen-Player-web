@@ -1,0 +1,20 @@
+---
+title: Casting & QR Remote
+description: Live SSDP discovery, TV firmware quirk profiles, and the built-in RFC1918 LAN remote server.
+order: 7
+section: Network
+---
+
+## Local Network Privacy (macOS 15+)
+
+On macOS 15 and later, allow **Local Network** access when prompted on first use. Lumen Player declares `NSLocalNetworkUsageDescription` inside its `Info.plist` for LAN casting, SSDP discovery, and the QR mobile remote.
+
+## SSDP Discovery & Quirk Profiles
+
+Lumen Player performs live SSDP M-SEARCH discovery on your local network and applies TV firmware quirk profiles (`assets/cast_profiles.json`), including `<2 GiB` `Content-Length` caps for older renderers.
+
+## QR Mobile Remote
+
+Open the Casting & Remote panel in the Inspector to display a scannable SVG QR code. Scan it from a phone on the same Wi-Fi network to control playback without installing a separate mobile app.
+
+The built-in `axum` server restricts incoming connections to RFC1918 private networks, loopback, and link-local IP addresses (`is_lan_ip`).

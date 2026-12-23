@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const docs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="Documentation — Lumen Player"
+  description="Guides for installing, configuring HDR, CoreAudio, subtitles, LAN casting, security, and GPLv3 compliance for Lumen Player."
+>
+  <section style="padding:64px 0 88px;">
+    <div class="container" style="max-width:820px;">
+      <h1 style="font-size:clamp(2.1rem,4vw,2.8rem);font-weight:600;letter-spacing:-0.025em;margin:0 0 12px;">
+        Documentation
+      </h1>
+      <p style="font-size:17px;color:var(--ink-2);margin:0 0 36px;">
+        Everything you need to install, calibrate, and verify Lumen Player on macOS.
+      </p>
+
+      <ul class="spec-list" style="margin:0;">
+        {docs.map((doc) => (
+          <li style="grid-template-columns:1fr;gap:4px;padding:18px 0;">
+            <a href={`/docs/${doc.id}/`} style="font-size:17px;font-weight:600;color:var(--ink);">
+              {doc.data.title} →
+            </a>
+            <span style="font-size:14.5px;color:var(--ink-2);">{doc.data.description}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

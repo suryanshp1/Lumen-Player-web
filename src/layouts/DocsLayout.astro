@@ -1,0 +1,46 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+interface Props {
+  title: string;
+  description: string;
+  currentSlug: string;
+}
+
+const { title, description, currentSlug } = Astro.props;
+const allDocs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
+
+const groups = new Map<string, typeof allDocs>();
+for (const doc of allDocs) {
+  const list = groups.get(doc.data.section) || [];
+  list.push(doc);
+  groups.set(doc.data.section, list);
+}
+---
+
+<BaseLayout title={`${title} — Lumen Player Docs`} description={description}>
+  <div class="container docs-shell">
+    <aside class="docs-nav" aria-label="Documentation">
+      {[...groups.entries()].map(([section, entries]) => (
+        <>
+          <div class="docs-nav-group">{section}</div>
+          {entries.map((entry) => (
+            <a
+              href={`/docs/${entry.id}/`}
+              aria-current={currentSlug === entry.id ? 'page' : undefined}
+            >
+              {entry.data.title}
+            </a>
+          ))}
+        </>
+      ))}
+    </aside>
+
+    <article class="prose">
+      <h1>{title}</h1>
+      <p class="doc-desc">{description}</p>
+      <slot />
+    </article>
+  </div>
+</BaseLayout>

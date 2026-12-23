@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lumen-player-web.pages.dev/sitemap.xml

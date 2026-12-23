@@ -1,0 +1,31 @@
+---
+title: HDR & Shaders
+description: How Lumen Player configures VideoToolbox, gpu-next over MoltenVK, tone mapping, and GLSL shaders.
+order: 3
+section: Playback
+---
+
+Lumen Player targets accurate color reproduction on Apple Silicon displays while keeping playback smooth under a transparent UI overlay.
+
+## Rendering Pipeline
+
+| Layer | Configuration |
+| :--- | :--- |
+| Video Output | `vo=gpu-next` |
+| GPU Context | `gpu-context=macvk` (MoltenVK over Metal) |
+| Color Hint | `--target-colorspace-hint=auto` |
+| Tone Mapping | `bt.2446a` |
+| Frame Sync | `display-resample` |
+| Hardware Decode | VideoToolbox (`H.264`, `HEVC`, `AV1`, `VP9`, `ProRes`) |
+
+The native video surface (`LumenVideoView`, backed by `CAMetalLayer`) sits directly beneath a transparent `WKWebView` (`drawsBackground = NO`). Floating controls use `NSGlassEffectView` on macOS 26+ and fall back cleanly to blur on macOS 14–15.
+
+## Built-In GLSL Shaders
+
+Three shaders are bundled inside `Contents/Resources/shaders/`:
+
+- **`lumen-crisp.glsl`** — balanced clarity enhancement
+- **`lumen-anime-crisp.glsl`** — line-art sharpening for animation
+- **`lumen-film-grain.glsl`** — subtle film grain texture
+
+Toggle shaders directly from the Inspector sheet while media is playing.

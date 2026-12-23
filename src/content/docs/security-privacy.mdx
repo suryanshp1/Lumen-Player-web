@@ -1,0 +1,26 @@
+---
+title: Security & Privacy
+description: Zero telemetry, Tauri v2 capability scopes, macOSPrivateApi trade-off, and vulnerability reporting.
+order: 8
+section: Trust
+---
+
+## Zero Telemetry
+
+Lumen Player contains no analytics SDKs, ad trackers, or background telemetry uploads. Network access happens only when you explicitly use OpenSubtitles, connect a media server, discover casting devices, or start the LAN QR remote.
+
+## Security Boundaries
+
+- **Least-privilege Tauri v2 capabilities** scoped to the `main` window (`src-tauri/capabilities/default.json`).
+- **Path & URL validation** (`lumen-core::security`) rejects parent traversal (`..`), canonicalizes local paths, and enforces a strict URL scheme allowlist.
+- **LAN-only casting server** restricts clients to RFC1918, loopback, and link-local addresses (`is_lan_ip`).
+- **Keychain storage** keeps server credentials in macOS Keychain (`org.lumenplayer.desktop`).
+- **Log redaction** strips URL userinfo, query parameters, and tokens (`redact_url_secrets`).
+
+## Known Design Trade-off (`macOSPrivateApi`)
+
+Lumen Player sets `"macOSPrivateApi": true` (and `drawsBackground = NO` on `WKWebView`) solely to composite a transparent web UI overlay over a native `CAMetalLayer` video view. This does not weaken Tauri IPC capability checks, though it requires direct DMG / Homebrew distribution rather than the Mac App Store sandbox.
+
+## Reporting Vulnerabilities
+
+Do not open public GitHub issues for security bugs. Report privately via **GitHub Security Advisories** in `suryanshp1/Lumen-Player-app` (*Security → Report a vulnerability*).

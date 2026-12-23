@@ -1,0 +1,36 @@
+---
+interface Props {
+  command: string;
+  label?: string;
+}
+const { command, label = 'Copy' } = Astro.props;
+---
+
+<div class="cmd-bar">
+  <code>{command}</code>
+  <button type="button" class="cmd-copy" data-copy={command}>
+    {label}
+  </button>
+</div>
+
+<script>
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('.cmd-copy')) {
+    if (btn.dataset.bound) continue;
+    btn.dataset.bound = 'true';
+    btn.addEventListener('click', async () => {
+      const text = btn.dataset.copy || '';
+      try {
+        await navigator.clipboard.writeText(text);
+        const orig = btn.textContent;
+        btn.dataset.copied = 'true';
+        btn.textContent = 'Copied';
+        setTimeout(() => {
+          btn.dataset.copied = 'false';
+          btn.textContent = orig;
+        }, 1600);
+      } catch {
+        btn.textContent = 'Select & Copy';
+      }
+    });
+  }
+</script>

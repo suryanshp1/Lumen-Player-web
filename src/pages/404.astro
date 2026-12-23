@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page not found — Lumen Player" description="The requested page could not be found.">
+  <section style="padding:112px 0;">
+    <div class="container" style="max-width:600px;">
+      <p class="mono" style="color:var(--accent);margin:0 0 12px;font-size:14px;">404</p>
+      <h1 style="font-size:2.4rem;margin:0 0 14px;letter-spacing:-0.025em;">Page not found</h1>
+      <p style="color:var(--ink-2);margin:0 0 28px;">
+        This path doesn't exist on the Lumen Player website.
+      </p>
+      <div style="display:flex;gap:12px;">
+        <a href="/" class="btn btn-primary">Go home</a>
+        <a href="/docs/" class="btn btn-secondary">Browse docs</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

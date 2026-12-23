@@ -1,0 +1,28 @@
+---
+title: Audio & Spatial
+description: Dynamic CoreAudio FourCC bitstream probing, 10-band EQ, gain boost, and 3D Theater BRIR spatial audio.
+order: 4
+section: Playback
+---
+
+## CoreAudio Bitstream Probe
+
+On startup and whenever the active audio route changes, `lumen-macos` probes the active CoreAudio output device for supported physical FourCC formats:
+
+- `'cac3'`, `'cc+3'`, `'cd+3'`, `'cec3'`, `'mtc+'`, `'mtct'`
+
+If the connected receiver or output does not advertise bitstream support, Lumen Player falls back safely to LPCM.
+
+## Parametric EQ & Processing
+
+Open the **Inspector** sheet to adjust:
+
+- **10-band parametric EQ** with presets: `Cinema`, `Voice`, `Music`, `Night`, and `Flat`
+- **Voice Boost** for dialogue clarity
+- **Night Mode DRC** to tame sudden volume spikes
+- **Gain boost** up to `400%`
+- **Per-device A/V sync offset memory** so Bluetooth and HDMI outputs keep their own delay offsets
+
+## 3D Theater BRIR Spatial Audio
+
+Lumen Player bundles synthetic 16-channel, 48 kHz BRIR WAV assets inside `Contents/Resources/hrir/` (generated reproducibly via `scripts/generate-brir-assets.py` using the Python standard library).

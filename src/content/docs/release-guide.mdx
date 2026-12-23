@@ -1,0 +1,59 @@
+---
+title: Release Guide
+description: Maintainer runbook for building, verifying, tagging, and shipping Lumen Player releases.
+order: 10
+section: Maintainers
+---
+
+## Pre-Release Verification
+
+```bash
+git checkout main && git pull origin main
+pnpm install --frozen-lockfile
+
+pnpm check
+pnpm build
+cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
+cargo clippy --manifest-path src-tauri/Cargo.toml --workspace --all-targets
+cargo test --manifest-path src-tauri/Cargo.toml --workspace --locked
+
+# Local dry-run (ad-hoc signed, outputs release/)
+./scripts/build-dmg.sh --out-dir release
+```
+
+## Bump Version & Tag
+
+```bash
+./scripts/bump-version.sh X.Y.Z
+# Move [Unreleased] notes into [X.Y.Z] in CHANGELOG.md
+
+git add package.json src-tauri/tauri.conf.json src-tauri/Cargo.toml src-tauri/Cargo.lock \
+        src-tauri/crates/*/Cargo.toml CHANGELOG.md SECURITY.md
+git commit -m "chore(release): bump version to vX.Y.Z"
+git push origin main
+
+git tag -a "vX.Y.Z" -m "Release vX.Y.Z"
+git push origin "vX.Y.Z"
+```
+
+Pushing a `v*` tag triggers `.github/workflows/release-macos.yml` on `macos-15`, which verifies manifests, runs tests, builds the self-contained DMG, checks for leaked Homebrew paths, signs inside-out, publishes the GitHub Release, updates `homebrew-tap`, and dispatches a rebuild of this site.
+
+## Post-Release Smoke Test
+
+```bash
+V=X.Y.Z
+gh release download "v$V" -R suryanshp1/Lumen-Player-app -p "LumenPlayer_${V}_aarch64.dmg*"
+shasum -a 256 -c "LumenPlayer_${V}_aarch64.dmg.sha256"
+
+hdiutil attach "LumenPlayer_${V}_aarch64.dmg" -nobrowse -readonly
+APP="/Volumes/Lumen Player/Lumen Player.app"
+
+codesign --verify --deep --strict --verbose=2 "$APP"
+plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info.plist"
+plutil -extract NSLocalNetworkUsageDescription raw "$APP/Contents/Info.plist"
+
+find "$APP/Contents/MacOS" "$APP/Contents/Frameworks" -type f \( -perm -111 -o -name '*.dylib' \) -print0 \
+  | xargs -0 otool -L | grep -E '/opt/homebrew|/usr/local' && echo "FAIL: leaked path!" || echo "OK: self-contained"
+
+hdiutil detach "/Volumes/Lumen Player"
+```
